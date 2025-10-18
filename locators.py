@@ -18,7 +18,7 @@ class MainPageLocators:
     # всплывающее окно "Детали ингредиента"
     ingredient_details_window = (By.XPATH, "//div[contains(@class, 'Modal_modal__container')]")
 
-    # крестик, закрывающий окно "Детали ингредиента"
+    # крестик, закрывающий окно
     close_window_button = (By.XPATH, "//button[contains(@class, 'Modal_modal__close')]")
 
     # сюда перетягивать ингредиенты
@@ -29,7 +29,6 @@ class MainPageLocators:
 
     # кнопка "Оформить заказ"
     place_order_button = (By.XPATH, "//button[contains(@class, 'button_button') and text()='Оформить заказ']")
-
 
 
 class OrderFeedPageLocators:
@@ -46,7 +45,7 @@ class OrderFeedPageLocators:
 
 class LoginPageLocators:
 
-        # поле "Email"
+    # поле "Email"
     email_field = (By.XPATH, "//div[label[contains(text(), 'Email')]]//input")
 
     # поле "Пароль"
