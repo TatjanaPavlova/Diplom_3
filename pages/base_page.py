@@ -1,5 +1,6 @@
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver import ActionChains
 import allure
 
 class BasePage:
@@ -34,3 +35,15 @@ class BasePage:
     @allure.step("Получение текста элемента")
     def get_text(self, locator):
         return self.driver.find_element(*locator).text
+    
+    @allure.step("Перетаскивание элемента")
+    def drag_and_drop(self, source_locator, target_locator):
+        source = self.driver.find_element(*source_locator)
+        target = self.driver.find_element(*target_locator)
+        ActionChains(self.driver).drag_and_drop(source, target).perform()
+
+    @allure.step("Ожидание, пока элемент исчезнет")
+    def wait_for_invisibility(self, locator, timeout=10):
+        WebDriverWait(self.driver, timeout).until(
+            EC.invisibility_of_element_located(locator)
+        )

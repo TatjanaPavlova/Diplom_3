@@ -30,6 +30,12 @@ class MainPageLocators:
     # кнопка "Оформить заказ"
     place_order_button = (By.XPATH, "//button[contains(@class, 'button_button') and text()='Оформить заказ']")
 
+    # надпись "Соберите бургер" на главной странице
+    create_burger_title = (By.XPATH, "//h1[contains(text(), 'Соберите бургер')]")
+
+    # затемняющий фон (оверлей)
+    overlay = (By.XPATH, "//div[contains(@class, 'Modal_modal_overlay')]")
+
 
 class OrderFeedPageLocators:
 
@@ -52,7 +58,7 @@ class LoginPageLocators:
     password_field = (By.XPATH, "//div[label[contains(text(), 'Пароль')]]//input")
 
     # надпись "Вход"
-    entrance_label = (By.XPATH, "//h2[text()='Вход']")
+    #entrance_label = (By.XPATH, "//h2[text()='Вход']")
 
     # кнопка "Войти" на странице авторизации
     entrance_button = (By.XPATH, "//button[text()='Войти']")
