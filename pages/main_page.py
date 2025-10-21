@@ -18,7 +18,7 @@ class MainPage(BasePage):
         self.wait_for_visibility(MainPageLocators.order_feed_button)
 
     @allure.step('Клик по кнопке "Лента Заказов" в хэдере')
-    def click_constructor_button_in_header(self):
+    def click_order_feed_button_in_header(self):
         self.click(MainPageLocators.order_feed_button)
     
     @allure.step('Ожидание ингредиента')
@@ -45,8 +45,8 @@ class MainPage(BasePage):
         )
 
     @allure.step('Клик на кнопку "Оформить заказ"')
-    def click_close_window_button(self):
-        self.click(MainPageLocators.close_window_button)
+    def click_place_order_button(self):
+        self.click(MainPageLocators.place_order_button)
 
     @allure.step('Ожидание невидимости затемняющего фона')
     def wait_for_invisibility_overlay(self):

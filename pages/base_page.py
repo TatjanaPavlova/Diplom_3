@@ -1,12 +1,21 @@
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver import ActionChains
+from data import Urls
 import allure
 
 class BasePage:
 
     def __init__(self, driver):
         self.driver = driver
+
+    @allure.step("Открытие главной страницы")
+    def open_main_page(self):
+        self.driver.get(Urls.main_page)
+
+    @allure.step("Открытие ленты заказов")
+    def open_order_feed_page(self):
+        self.driver.get(Urls.order_feed_page)
 
     @allure.step('Ожидание видимости элемента')
     def wait_for_visibility(self, locator, timeout=10):
