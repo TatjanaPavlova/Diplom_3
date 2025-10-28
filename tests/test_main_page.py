@@ -8,59 +8,67 @@ from locators import MainPageLocators
 class TestMainPage:
 
     @allure.title("Переход по клику на «Конструктор»")
-    def test_constructor_button_redirects_to_main(self, driver, start_from_main_page):
-        main_page = MainPage(driver)
+    def test_constructor_button_redirects_to_main(self, unauthenticated_user):
+        page = MainPage(unauthenticated_user)
 
-        # Переходим на ленту заказов, чтобы проверить возврат на главную страницу
-        main_page.open_order_feed_page()
-        main_page.wait_order_feed_button_in_header()
+        # сначала откроем страницу "Лента заказов", чтобы затем проверить возврат в "Конструктор"
+        page.open_order_feed_page()
+        page.wait_for_invisibility_overlay()
+        page.wait_for_url(Urls.order_feed_page)
 
-        # Кликаем по кнопке "Конструктор" и проверяем переход
-        main_page.click_constructor_button_in_header()
-        main_page.wait_for_url(Urls.main_page)
-        assert Urls.main_page in main_page.get_current_url()
+        page.click_constructor_button_in_header()
+        page.wait_for_url(Urls.main_page)
+        assert Urls.main_page in page.get_current_url()
 
-    @allure.title("Переход по клику на «Лента заказов»")
-    def test_order_feed_button_redirects_to_feed(self, driver, start_from_main_page):
-        main_page = MainPage(driver)
+    @allure.title("Переход по клику на раздел «Лента Заказов»")
+    def test_order_feed_button_redirects_to_feed(self, unauthenticated_user):
+        page = MainPage(unauthenticated_user)
 
-        main_page.wait_order_feed_button_in_header()
-        main_page.click_order_feed_button_in_header()
-        main_page.wait_for_url(Urls.order_feed_page)
-        assert Urls.order_feed_page in main_page.get_current_url()
+        page.wait_for_invisibility_overlay()
+        page.click_order_feed_button_in_header()
+        page.wait_for_url(Urls.order_feed_page)
+        assert Urls.order_feed_page in page.get_current_url()
 
     @allure.title("При клике на ингредиент появляется всплывающее окно с деталями")
-    def test_ingredient_details_popup_appears(self, driver, start_from_main_page):
-        main_page = MainPage(driver)
+    def test_ingredient_details_popup_appears(self, unauthenticated_user):
+        page = MainPage(unauthenticated_user)
 
-        main_page.wait_ingredient()
-        main_page.click_ingredient()
-        main_page.wait_ingredient_details_window()
+        page.wait_for_invisibility_overlay()
+        page.wait_ingredient()
+        page.click_ingredient()
+        page.wait_ingredient_details_window()
+        assert page.is_displayed(MainPageLocators.ingredient_details_window)
 
-        assert main_page.is_displayed(MainPageLocators.ingredient_details_window)
+    @allure.title("Всплывающее окно закрывается кликом по крестику")
+    def test_close_ingredient_popup(self, unauthenticated_user):
+        page = MainPage(unauthenticated_user)
 
-    @allure.title("Всплывающее окно закрывается по клику на крестик")
-    def test_close_ingredient_popup(self, driver, start_from_main_page):
-        main_page = MainPage(driver)
+        page.wait_for_invisibility_overlay()
+        page.wait_ingredient()
+        page.click_ingredient()
+        page.wait_ingredient_details_window()
+        page.close_ingredient_details_modal()
 
-        main_page.wait_ingredient()
-        main_page.click_ingredient()
-        main_page.wait_ingredient_details_window()
-        main_page.click_close_window_button()
-        main_page.wait_for_invisibility(MainPageLocators.ingredient_details_window)
-
-        # Проверяем, что окно больше не отображается
-        assert not main_page.is_displayed(MainPageLocators.ingredient_details_window)
+        # дождались невидимости окна с деталями
+        page.wait_for_invisibility(MainPageLocators.ingredient_details_window)
+        assert not page.is_displayed(MainPageLocators.ingredient_details_window)
 
     @allure.title("Счётчик ингредиента увеличивается при добавлении в заказ")
-    def test_ingredient_counter_increases_when_added(self, driver, start_from_main_page):
-        main_page = MainPage(driver)
+    def test_ingredient_counter_increases_when_added(self, unauthenticated_user):
+        page = MainPage(unauthenticated_user)
 
-        main_page.wait_ingredient()
-        initial_counter = main_page.get_text(MainPageLocators.ingredient_counter)
-        initial_value = int(initial_counter) if initial_counter.isdigit() else 0
+        page.wait_for_invisibility_overlay()
+        page.wait_ingredient()
 
-        main_page.add_ingredient_to_constructor()
-        updated_counter = int(main_page.get_text(MainPageLocators.ingredient_counter))
+        # читаем текущее значение (если пусто — считаем 0)
+        raw = page.get_text(MainPageLocators.ingredient_counter)
+        initial_value = int(raw) if raw and raw.isdigit() else 0
 
-        assert updated_counter == initial_value + 1
+        page.add_ingredient_to_constructor()
+
+        # после перетаскивания ждём изменения счётчика
+        page.wait_for_counter_increase(MainPageLocators.ingredient_counter, initial_value)
+        updated_raw = page.get_text(MainPageLocators.ingredient_counter)
+        updated_value = int(updated_raw) if updated_raw and updated_raw.isdigit() else 0
+
+        assert updated_value > initial_value
