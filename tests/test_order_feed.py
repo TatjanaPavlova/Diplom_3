@@ -1,7 +1,6 @@
 import allure
 from pages.main_page import MainPage
 from pages.order_feed import OrderFeedPage
-from locators import OrderFeedPageLocators
 
 
 @allure.feature("Раздел «Лента заказов»")
@@ -15,8 +14,7 @@ class TestOrderFeed:
         # получаем текущее значение счётчика "Выполнено за все время"
         order_feed.open_order_feed_page()
         order_feed.wait_all_time_counter()
-        old_value_raw = order_feed.get_text(OrderFeedPageLocators.all_time_counter)
-        old_value = int(old_value_raw) if old_value_raw and old_value_raw.isdigit() else 0
+        old_value = order_feed.get_all_time_counter_value()
 
         # создаём заказ
         main_page.open_main_page()
@@ -29,9 +27,8 @@ class TestOrderFeed:
 
         # ждём увеличения счётчика
         order_feed.open_order_feed_page()
-        order_feed.wait_for_counter_increase(OrderFeedPageLocators.all_time_counter, old_value)
-        new_value_raw = order_feed.get_text(OrderFeedPageLocators.all_time_counter)
-        new_value = int(new_value_raw) if new_value_raw and new_value_raw.isdigit() else 0
+        order_feed.wait_for_all_time_counter_increase(old_value)
+        new_value = order_feed.get_all_time_counter_value()
 
         assert new_value > old_value, "Счётчик 'Выполнено за всё время' не увеличился после создания заказа"
 
@@ -43,8 +40,7 @@ class TestOrderFeed:
         # получаем текущее значение счётчика "Выполнено за сегодня"
         order_feed.open_order_feed_page()
         order_feed.wait_today_counter()
-        old_value_raw = order_feed.get_text(OrderFeedPageLocators.today_counter)
-        old_value = int(old_value_raw) if old_value_raw and old_value_raw.isdigit() else 0
+        old_value = order_feed.get_today_counter_value()
 
         # создаём заказ
         main_page.open_main_page()
@@ -57,9 +53,8 @@ class TestOrderFeed:
 
         # ждём увеличения счётчика
         order_feed.open_order_feed_page()
-        order_feed.wait_for_counter_increase(OrderFeedPageLocators.today_counter, old_value)
-        new_value_raw = order_feed.get_text(OrderFeedPageLocators.today_counter)
-        new_value = int(new_value_raw) if new_value_raw and new_value_raw.isdigit() else 0
+        order_feed.wait_for_today_counter_increase(old_value)
+        new_value = order_feed.get_today_counter_value()
 
         assert new_value > old_value, "Счётчик 'Выполнено за сегодня' не увеличился после создания заказа"
 
@@ -77,7 +72,6 @@ class TestOrderFeed:
 
         # Ждём появления номера заказа
         order_number = main_page.wait_for_order_number_update()
-
         main_page.click_close_modal_order()
 
         order_feed.open_order_feed_page()
